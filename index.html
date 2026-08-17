@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gema Tebak Gambar - MTS. DDI Kelas 8A</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ddi: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                        'shake': 'shake 0.4s ease-in-out',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '20%, 60%': { transform: 'translateX(-8px)' },
+                            '40%, 80%': { transform: 'translateX(8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-gradient-emerald {
+            background: linear-gradient(135deg, #4ade80 0%, #2dd4bf 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .letter-box {
+            transition: all 0.2s ease;
+        }
+
+        .letter-box.filled {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+            transform: translateY(-2px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- MAIN HEADER SECTION -->
+    <header class="w-full glass-panel sticky top-0 z-40 border-b border-white/10 shadow-2xl px-4 py-3">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            
+            <!-- School Brand Header -->
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg flex items-center justify-center flex-shrink-0">
+                    <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center">
+                        <i class="fa-solid me-0 fa-graduation-cap text-2xl text-emerald-400"></i>
+                    </div>
+                </div>
+                <div>
+                    <!-- MANDATORY SCHOOL NAME HEADER -->
+                    <h1 class="text-xl sm:text-2xl font-black tracking-wider text-white flex items-center gap-2 justify-center sm:justify-start">
+                        MTS. DDI
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Edu Game</span>
+                    </h1>
+                    <!-- MANDATORY SUBHEADER KELAS 8A -->
+                    <p class="text-xs sm:text-sm font-semibold text-emerald-400 tracking-widest uppercase">
+                        <i class="fa-solid fa-users text-xs mr-1"></i> KELAS 8A
+                    </p>
+                </div>
+            </div>
+
+            <!-- Top Controls & Audio Toggle -->
+            <div id="headerStats" class="hidden flex items-center gap-3">
+                <!-- User Badge -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700">
+                    <i class="fa-solid fa-circle-user text-emerald-400"></i>
+                    <span id="playerBadgeName" class="text-xs sm:text-sm font-medium text-slate-200 max-w-[120px] truncate">Siswa</span>
+                </div>
+
+                <!-- Sound Toggle Button -->
+                <button id="soundToggleBtn" onclick="gameApp.toggleSound()" class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-emerald-400 transition hover:bg-slate-700" title="Suara">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 max-w-4xl w-full mx-auto">
+        
+        <!-- ================= LOGIN SCREEN ================= -->
+        <section id="loginScreen" class="w-full max-w-md glass-panel p-6 sm:p-8 rounded-3xl shadow-2xl border border-white/10 text-center relative overflow-hidden transition-all duration-300">
+            <!-- Background Glow Elements -->
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10">
+                <!-- Logo Badge -->
+                <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 p-1 shadow-xl">
+                    <div class="w-full h-full bg-slate-900 rounded-[22px] flex items-center justify-center">
+                        <i class="fa-solid fa-shapes text-3xl text-emerald-400"></i>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Permainan Edukasi</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">GEMA TEBAK GAMBAR</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">Masuk untuk memulai kuis tebak gambar level 1-10</p>
+                </div>
+
+                <!-- Form Login -->
+                <form onsubmit="gameApp.handleLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label for="studentName" class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap Siswa</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="studentName" required placeholder="Masukkan nama kamu..." 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="studentAbsen" class="block text-xs font-semibold text-slate-300 mb-1">Nomor Absen / Absensi</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="number" id="studentAbsen" min="1" max="50" required placeholder="Contoh: 12" 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300 space-y-1">
+                        <div class="flex items-center gap-2 text-emerald-400 font-semibold">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Aturan Permainan:</span>
+                        </div>
+                        <p class="text-slate-400">• Terdapat 10 Level dengan tingkat kesulitan meningkat.</p>
+                        <p class="text-slate-400">• <span class="text-amber-400 font-bold">Minta Bantuan</span> terbatas maksimal <span class="text-amber-400 font-bold">3 kali</span> sepanjang permainan.</p>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition">
+                        MULAI PERMAINAN <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= GAMEPLAY SCREEN ================= -->
+        <section id="gameScreen" class="hidden w-full space-y-5">
+            
+            <!-- Game Top Status Bar -->
+            <div class="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 border border-white/10 shadow-xl">
+                <!-- Level Indicator -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-black text-emerald-400 text-lg">
+                        <span id="currentLevelDisplay">1</span>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-extrabold tracking-wider text-slate-400">Kemajuan Level</div>
+                        <div id="levelTitle" class="text-sm font-bold text-white">Level 1 dari 10</div>
+                    </div>
+                </div>
+
+                <!-- Difficulty Badge -->
+                <div>
+                    <span id="difficultyBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Sangat Mudah
+                    </span>
+                </div>
+
+                <!-- Score & Hint Counter -->
+                <div class="flex items-center gap-3 ml-auto">
+                    <!-- Score -->
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs sm:text-sm font-bold">
+                        <i class="fa-solid fa-star"></i>
+                        <span id="scoreDisplay">0</span> <span class="text-[10px] text-amber-500/80">PTS</span>
+                    </div>
+
+                    <!-- HINT BUTTON (LIMIT 3 TIMES) -->
+                    <button id="hintBtn" onclick="gameApp.useHint()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-indigo-600/30 disabled:opacity-50 disabled:pointer-events-none">
+                        <i class="fa-solid fa-lightbulb text-amber-300 animate-pulse"></i>
+                        <span>Bantuan</span>
+                        <span id="hintCountBadge" class="ml-1 px-1.5 py-0.2 bg-slate-900 rounded-md text-[11px] text-amber-400 font-black">3/3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-900/80 rounded-full h-2.5 border border-slate-800 overflow-hidden">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-500 rounded-full" style="width: 10%;"></div>
+            </div>
+
+            <!-- PICTURE REBUS CANVAS CARD -->
+            <div class="glass-panel p-4 sm:p-6 rounded-3xl border border-white/10 shadow-2xl text-center space-y-4">
+                
+                <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <i class="fa-solid fa-eye text-emerald-400"></i> Amati Gambar Rebus di bawah
+                    </span>
+                    <span id="categoryTag" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300">
+                        Kategori: Istilah
+                    </span>
+                </div>
+
+                <!-- Visual Rebus Display Box -->
+                <div id="rebusContainer" class="w-full min-h-[220px] sm:min-h-[280px] bg-slate-950/90 rounded-2xl border-2 border-slate-800 p-4 flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
+                    <!-- SVG Visual Rebus will be injected dynamically -->
+                </div>
+
+                <!-- Hint Display Text Box -->
+                <div id="hintAlert" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-medium animate-bounce-short">
+                    <i class="fa-solid fa-lightbulb text-amber-400 mr-2"></i>
+                    <span id="hintText">Petunjuk akan muncul di sini...</span>
+                </div>
+
+                <!-- Word Answer Slot Container -->
+                <div id="wordSlotsContainer" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2">
+                    <!-- Dynamic Letter Slots -->
+                </div>
+
+                <!-- Input Box & Submit Controls -->
+                <form onsubmit="gameApp.checkAnswer(event)" class="space-y-3 pt-2">
+                    <div class="flex items-center gap-2 max-w-md mx-auto">
+                        <input type="text" id="answerInput" uppercase autocomplete="off" placeholder="KETIK JAWABAN..." 
+                            class="flex-1 py-3 px-4 rounded-xl bg-slate-900 border-2 border-slate-700 text-white font-extrabold text-center text-lg uppercase tracking-wider focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition">
+                        
+                        <button type="submit" class="py-3 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+                            <span>JAWAB</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- On-Screen Virtual Keypad toggle for Mobile -->
+                <div class="pt-2">
+                    <button onclick="gameApp.toggleOnscreenKeyboard()" class="text-xs text-slate-400 hover:text-emerald-400 underline font-medium transition">
+                        <i class="fa-solid fa-keyboard mr-1"></i> Tampilkan Keyboard Layar Sentuh
+                    </button>
+                    
+                    <div id="virtualKeypad" class="hidden mt-3 p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2">
+                        <div id="keyboardRows" class="flex flex-col gap-1.5 items-center">
+                            <!-- Virtual keys generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= FINAL GRADUATION / VICTORY SCREEN ================= -->
+        <section id="victoryScreen" class="hidden w-full max-w-lg glass-panel p-6 sm:p-8 rounded-3xl shadow-2xl border border-emerald-500/30 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/20 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10 space-y-5">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 via-emerald-400 to-teal-300 p-1 shadow-2xl flex items-center justify-center">
+                    <div class="w-full h-full bg-slate-950 rounded-full flex items-center justify-center text-amber-400 text-4xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs font-black uppercase tracking-widest text-emerald-400">SELAMAT! PERMAINAN SELESAI</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">LULUS 10 LEVEL!</h2>
+                    <p id="graduationSubtitle" class="text-slate-300 text-xs sm:text-sm mt-1">
+                        Hebat sekali, kamu berhasil menyelesaikan seluruh tantangan gambar rebus MTS. DDI Kelas 8A!
+                    </p>
+                </div>
+
+                <!-- Student Score Certificate Card -->
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-left space-y-3">
+                    <div class="border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase font-bold">Nama Siswa</p>
+                            <p id="finalStudentName" class="text-base font-extrabold text-emerald-400">-</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-400 uppercase font-bold">Kelas</p>
+                            <p class="text-sm font-extrabold text-white">MTS. DDI - 8A</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                        <div class="p-2 rounded-xl bg-slate-800/60">
+                            <p class="text-[10px] text-slate-400 font-bold">Total Skor</p>
+                            <p id="finalScore" class="text-lg font-bla
